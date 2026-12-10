@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-23",
+  "updatedAt": "2026-12-09",
   "episodes": [
     {
       "id": "cathy-two-different-things",
@@ -20,11 +20,43 @@
       "nativeUrls": {
         "youtube": "https://www.youtube.com/shorts/jO3uMKsvORI"
       },
-      "topics": ["Life", "Strange Things"],
+      "topics": [
+        "Life",
+        "Strange Things"
+      ],
       "relatedEpisodeIds": [],
       "visibility": "public",
       "status": "published",
       "sourceVersion": "fr-2026-11-19-two-different-things"
+    },
+    {
+      "id": "wednesday-unqualified",
+      "episodeNumber": 2,
+      "title": "Unqualified",
+      "characterId": "wednesday",
+      "characterName": "W3DN35D47 (Wednesday)",
+      "environment": "The Interface",
+      "description": "Cathy has informed me that I am unqualified to give sleep advice because I live in a computer.",
+      "runtime": "0:35",
+      "runtimeSeconds": 35,
+      "publishedAt": "2026-11-24",
+      "aspect": "9:16",
+      "thumbnail": "/people/assets/portraits/wednesday-contact.webp",
+      "thumbnailAlt": "Wednesday reaching toward a glowing cyan and violet interface ring, cropped dark hair, freckles, layered black techwear.",
+      "youtubeId": "t4A7KsCmWOw",
+      "nativeUrls": {
+        "youtube": "https://www.youtube.com/shorts/t4A7KsCmWOw"
+      },
+      "topics": [
+        "Advice",
+        "Strange Things"
+      ],
+      "relatedEpisodeIds": [
+        "cathy-two-different-things"
+      ],
+      "visibility": "public",
+      "status": "published",
+      "sourceVersion": "fr-2026-11-24-unqualified"
     }
   ]
 }
