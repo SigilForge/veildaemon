@@ -21,11 +21,34 @@ function money(cents: number) {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
+/**
+ * Turn the raw `error` query value into something a person can act on.
+ * Some failure paths (notably auth redirects bounced through Supabase and
+ * weak in-app webviews) can deliver a bare "{}" or another serialized
+ * object instead of a message; never show that to the user.
+ */
+function readableError(error?: string) {
+  if (!error) return undefined;
+  if (error === "terms") return "Accept the terms to create an account.";
+  const trimmed = error.trim();
+  if (
+    !trimmed ||
+    trimmed === "{}" ||
+    trimmed === "[]" ||
+    trimmed === "[object Object]" ||
+    trimmed.startsWith("{")
+  ) {
+    return "Something went wrong with that request. If you already created an account, try signing in, or use Reset password below.";
+  }
+  return error;
+}
+
 export function AuthForm({ title, action, submit, error, sent, verified, email, reset, signup, updatePassword, next, embedded }: Props) {
   const rightsPreservation = next === "/rights/create" || next === "/account/rights";
   const bookPurchase = next === "/book-one" && !reset && !updatePassword;
   const rightsPrice = `${money(RIGHTS_PRICE_CENTS)} ${RIGHTS_PRICE_LABEL}`;
   const Wrapper = embedded ? "section" : "main";
+  const shownError = readableError(error);
 
   return (
     <Wrapper className={embedded ? "auth-embed" : "page"}>
@@ -61,7 +84,7 @@ export function AuthForm({ title, action, submit, error, sent, verified, email, 
           ✓ Account created! We sent a confirmation link to <strong>{email || "your email address"}</strong>. Please check your inbox and click the link to activate your account.
         </p>
       ) : null}
-      {error ? <p className="error" role="alert">{error === "terms" ? "Accept the terms to create an account." : error}</p> : null}
+      {shownError ? <p className="error" role="alert">{shownError}</p> : null}
       <form className="form panel" action={action}>
         {next ? <input name="next" type="hidden" value={next} /> : null}
         {!updatePassword ? (
@@ -108,6 +131,14 @@ export function AuthForm({ title, action, submit, error, sent, verified, email, 
             </>
           )}
         </p>
+        {signup ? (
+          <p className="muted">
+            By creating an account, you agree to our{" "}
+            <Link href="https://veildaemon.app/terms/" target="_blank" rel="noopener noreferrer">Terms of Service</Link>{" "}
+            and{" "}
+            <Link href="https://veildaemon.app/privacy/" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.
+          </p>
+        ) : null}
       </form>
     </Wrapper>
   );
