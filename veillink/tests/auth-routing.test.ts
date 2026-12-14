@@ -77,3 +77,22 @@ describe("VeilLink auth error messages", () => {
     await expect(login(form)).rejects.toThrow(/redirect:\/login\?error=That%20email%20and%20password/);
   });
 });
+
+describe("VeilLink auth service failures", () => {
+  it("says the confirmation email failed when signup gets a 5xx", async () => {
+    const { authErrorMessage } = await import("@/lib/auth-errors");
+    const msg = authErrorMessage({ name: "AuthRetryableFetchError", message: "{}", status: 500 }, "signup");
+    expect(msg).toMatch(/couldn't send the confirmation email/);
+    expect(msg).not.toMatch(/connection/);
+  });
+
+  it("says the reset email failed when reset gets a 5xx", async () => {
+    const { authErrorMessage } = await import("@/lib/auth-errors");
+    expect(authErrorMessage({ name: "AuthRetryableFetchError", message: "{}", status: 500 }, "reset")).toMatch(/couldn't send the reset email/);
+  });
+
+  it("keeps the connection message for a real network failure (status 0)", async () => {
+    const { authErrorMessage } = await import("@/lib/auth-errors");
+    expect(authErrorMessage({ name: "AuthRetryableFetchError", message: "{}", status: 0 }, "signup")).toMatch(/couldn't reach/);
+  });
+});

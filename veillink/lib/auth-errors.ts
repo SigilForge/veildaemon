@@ -57,6 +57,20 @@ export function authErrorMessage(error: AuthErrorLike | null | undefined, contex
   ) {
     return "This reset link has expired, was already used, or was opened in a different browser. Request a new one with Reset password below.";
   }
+  // supabase-js turns any 5xx from the auth service into AuthRetryableFetchError
+  // with "{}" as the message, so the status is the only signal left. On signup
+  // and reset the usual 500 is the auth service failing to send the email
+  // (e.g. the mail provider rejecting the sending domain). Say that, rather
+  // than blaming the visitor's connection.
+  if (status >= 500) {
+    if (context === "signup") {
+      return "We couldn't send the confirmation email just now, so the account wasn't created. Please try again later, or contact support if it keeps happening.";
+    }
+    if (context === "reset") {
+      return "We couldn't send the reset email just now. Please try again later, or contact support if it keeps happening.";
+    }
+    return "The sign-in service had a problem on its end. Please try again in a few minutes.";
+  }
   if (
     error?.name === "AuthRetryableFetchError" ||
     !message ||
