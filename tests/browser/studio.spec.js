@@ -934,9 +934,10 @@ test.describe("studio subtree routes", () => {
       return new Response(JSON.stringify({ model: "gpt-5-mini", output_text: JSON.stringify({ masterDraft: "Hunger is honest, which is inconvenient. The room helps people, and the teeth marks still count. Sorry. That was meant to be funny.", platformDrafts: { x: "The room helps people, and the teeth marks still count. Hunger being honest does not make it harmless; it only makes the contradiction harder to ignore.", threads: "The room helps people, and the teeth marks still count. Hunger being honest does not make it harmless; it only makes the contradiction harder to ignore.", bluesky: "The room helps people, but the teeth marks still count. Honest hunger is not harmless hunger. Sorry. That was meant to make the contradiction easier.", mastodon: "The room helps people, which would be comforting if the teeth marks did not still count. Hunger is honest here, but honesty is not the same thing as harmlessness. Sorry. That was meant to be funny. The contradiction remains even when everyone survives it." }, platformReviews: { x: { completeThought: true, characterCount: 143 }, threads: { completeThought: true, characterCount: 143 }, bluesky: { completeThought: true, characterCount: 142 }, mastodon: { completeThought: true, characterCount: 241 } }, validation: { voiceMatch: 0.9, sourceFidelity: 0.91, canonSafe: true, knowledgeBoundarySafe: true, characterMarkers: ["hunger", "sincerity pivot"], warnings: [] } }) }), { status: 200, headers: { "Content-Type": "application/json" } });
     };
     process.env.OPENAI_API_KEY = "test-only-key";
+    process.env.RELAY_ACCESS_TOKEN = "test-only-token";
     try {
       const request = Readable.from([Buffer.from(JSON.stringify({ messages: [{ role: "system", content: "Return JSON." }, { role: "user", content: "Write one bounded character master." }] }))]);
-      Object.assign(request, { method: "POST", headers: { host: "relay.example", origin: "https://relay.example", "sec-fetch-site": "same-origin", "x-relay-request": "character-v1", "x-forwarded-for": "192.0.2.1" }, socket: { remoteAddress: "192.0.2.1" } });
+      Object.assign(request, { method: "POST", headers: { host: "relay.example", origin: "https://relay.example", "sec-fetch-site": "same-origin", "x-relay-request": "character-v1", authorization: "Bearer test-only-token", "x-forwarded-for": "192.0.2.1" }, socket: { remoteAddress: "192.0.2.1" } });
       const response = { headers: {}, setHeader(key, value) { this.headers[key] = value; }, end(body) { this.body = body; } };
       await handler(request, response);
       expect(response.statusCode).toBe(200);
@@ -949,6 +950,7 @@ test.describe("studio subtree routes", () => {
       expect(requestBody.text.format.type).toBe("json_schema");
     } finally {
       global.fetch = originalFetch;
+      delete process.env.RELAY_ACCESS_TOKEN;
       if (originalKey === undefined) delete process.env.OPENAI_API_KEY;
       else process.env.OPENAI_API_KEY = originalKey;
     }
@@ -968,9 +970,10 @@ test.describe("studio subtree routes", () => {
       }), { status: 200, headers: { "Content-Type": "application/json", "x-request-id": "req_test_incomplete" } });
     };
     process.env.OPENAI_API_KEY = "test-only-key";
+    process.env.RELAY_ACCESS_TOKEN = "test-only-token";
     try {
       const request = Readable.from([Buffer.from(JSON.stringify({ messages: [{ role: "system", content: "Return JSON." }, { role: "user", content: "Write one bounded character master." }] }))]);
-      Object.assign(request, { method: "POST", headers: { host: "relay.example", origin: "https://relay.example", "sec-fetch-site": "same-origin", "x-relay-request": "character-v1", "x-forwarded-for": "192.0.2.2" }, socket: { remoteAddress: "192.0.2.2" } });
+      Object.assign(request, { method: "POST", headers: { host: "relay.example", origin: "https://relay.example", "sec-fetch-site": "same-origin", "x-relay-request": "character-v1", authorization: "Bearer test-only-token", "x-forwarded-for": "192.0.2.2" }, socket: { remoteAddress: "192.0.2.2" } });
       const response = { headers: {}, setHeader(key, value) { this.headers[key] = value; }, end(body) { this.body = body; } };
       await handler(request, response);
       expect(response.statusCode).toBe(502);
@@ -978,6 +981,7 @@ test.describe("studio subtree routes", () => {
       expect(calls).toBe(2);
     } finally {
       global.fetch = originalFetch;
+      delete process.env.RELAY_ACCESS_TOKEN;
       if (originalKey === undefined) delete process.env.OPENAI_API_KEY;
       else process.env.OPENAI_API_KEY = originalKey;
     }
@@ -1013,9 +1017,10 @@ test.describe("studio subtree routes", () => {
       }), { status: 200, headers: { "Content-Type": "application/json", "x-request-id": "req_retry_2" } });
     };
     process.env.OPENAI_API_KEY = "test-only-key";
+    process.env.RELAY_ACCESS_TOKEN = "test-only-token";
     try {
       const request = Readable.from([Buffer.from(JSON.stringify({ messages: [{ role: "system", content: "Return JSON." }, { role: "user", content: "Write one bounded character master." }] }))]);
-      Object.assign(request, { method: "POST", headers: { host: "relay.example", origin: "https://relay.example", "sec-fetch-site": "same-origin", "x-relay-request": "character-v1", "x-forwarded-for": "192.0.2.3" }, socket: { remoteAddress: "192.0.2.3" } });
+      Object.assign(request, { method: "POST", headers: { host: "relay.example", origin: "https://relay.example", "sec-fetch-site": "same-origin", "x-relay-request": "character-v1", authorization: "Bearer test-only-token", "x-forwarded-for": "192.0.2.3" }, socket: { remoteAddress: "192.0.2.3" } });
       const response = { headers: {}, setHeader(key, value) { this.headers[key] = value; }, end(body) { this.body = body; } };
       await handler(request, response);
       expect(response.statusCode).toBe(200);
@@ -1023,6 +1028,7 @@ test.describe("studio subtree routes", () => {
       expect(budgets).toEqual([8192, 12288]);
     } finally {
       global.fetch = originalFetch;
+      delete process.env.RELAY_ACCESS_TOKEN;
       if (originalKey === undefined) delete process.env.OPENAI_API_KEY;
       else process.env.OPENAI_API_KEY = originalKey;
     }
