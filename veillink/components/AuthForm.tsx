@@ -38,7 +38,7 @@ function readableError(error?: string) {
     trimmed === "[object Object]" ||
     trimmed.startsWith("{")
   ) {
-    return "Something went wrong with that request. If you already created an account, try signing in, or use Reset password below.";
+    return "We couldn't reach the sign-in service just now. Try again in a moment. If you already created an account, try signing in, or use Reset password below.";
   }
   return error;
 }
@@ -79,7 +79,12 @@ export function AuthForm({ title, action, submit, error, sent, verified, email, 
           ✓ Email address confirmed successfully! Sign in below to continue.
         </p>
       ) : null}
-      {sent ? (
+      {sent && reset ? (
+        <p className="notice" role="status">
+          ✓ If that address has an account, a reset link is on its way. Open it in this same browser to choose a new password. Check spam if it hasn&apos;t arrived in a few minutes.
+        </p>
+      ) : null}
+      {sent && !reset ? (
         <p className="notice" role="status">
           ✓ Account created! We sent a confirmation link to <strong>{email || "your email address"}</strong>. Please check your inbox and click the link to activate your account.
         </p>

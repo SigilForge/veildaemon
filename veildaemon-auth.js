@@ -84,7 +84,8 @@
       }
     }
 
-    lastInitError = "Supabase Auth is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in Vercel.";
+    lastInitError = "Authentication service is unreachable right now. Local records still work; try again in a moment.";
+    console.warn("[VeilAuth] No auth config endpoint responded.");
     return null;
   }
 
@@ -222,6 +223,36 @@
     return () => listeners.delete(fn);
   }
 
+  /* Supabase returns terse API strings, and when the request itself fails it
+   * throws an error whose message is a serialized empty object ("{}"). Never
+   * put either in front of an Operator raw. Wrong password and unknown email
+   * share one message on purpose: Supabase does not tell them apart. */
+  function friendlyAuthError(err, fallback) {
+    const code = String((err && err.code) || "");
+    const message = String((err && err.message) || "").trim();
+    const lower = message.toLowerCase();
+    const status = Number((err && err.status) || 0);
+    if (code === "invalid_credentials" || lower === "invalid login credentials") {
+      return "That email and password don't match an account. Check both, or use Forgot password below.";
+    }
+    if (code === "email_not_confirmed" || lower === "email not confirmed") {
+      return "This email address hasn't been confirmed yet. Open the confirmation link we emailed you, then log in.";
+    }
+    if (code === "user_already_exists" || code === "email_exists" || lower === "user already registered") {
+      return "An account with this email already exists. Log in instead, or use Forgot password.";
+    }
+    if (code === "weak_password") {
+      return "That password is too weak. Use at least 8 characters and mix letters, numbers, or symbols.";
+    }
+    if (status === 429 || /rate limit/.test(lower)) {
+      return "Too many attempts in a short time. Wait a few minutes and try again.";
+    }
+    if (!message || /^[\[{]/.test(message) || message === "[object Object]" || (err && err.name === "AuthRetryableFetchError")) {
+      return "Could not reach the authentication service. Check your connection and try again in a moment.";
+    }
+    return message || fallback;
+  }
+
   function renderModalHTML() {
     return `
       <div class="veil-auth-modal-backdrop" id="veil-auth-modal" hidden>
@@ -249,6 +280,7 @@
               <button class="button primary" type="submit" id="veil-auth-submit">Log In</button>
               <button class="button" type="button" id="veil-auth-signup">Create Account</button>
             </div>
+            <p class="veil-auth-reset"><a href="https://app.veildaemon.app/reset" target="_blank" rel="noopener noreferrer">Forgot password?</a></p>
           </form>
         </div>
       </div>
@@ -290,7 +322,7 @@
           modal.hidden = true;
         }, 500);
       } catch (err) {
-        noticeEl.textContent = err.message || "Authentication failed.";
+        noticeEl.textContent = friendlyAuthError(err, "Authentication failed.");
         noticeEl.style.color = "#f56565";
       }
     });
@@ -308,7 +340,7 @@
         noticeEl.textContent = "Account created! Check email if confirmation is required.";
         noticeEl.style.color = "#48bb78";
       } catch (err) {
-        noticeEl.textContent = err.message || "Registration failed.";
+        noticeEl.textContent = friendlyAuthError(err, "Registration failed.");
         noticeEl.style.color = "#f56565";
       }
     });
@@ -503,6 +535,13 @@
         color: #94a3b8;
         margin-bottom: 1rem;
         line-height: 1.4;
+      }
+      .veil-auth-reset {
+        margin: 0;
+        font-size: 0.85rem;
+      }
+      .veil-auth-reset a {
+        color: var(--cyan, #63e6ff);
       }
       .veil-auth-actions {
         display: flex;

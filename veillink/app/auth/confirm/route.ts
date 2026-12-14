@@ -19,10 +19,16 @@ export async function GET(request: NextRequest) {
   const type = (searchParams.get("type") || "email") as EmailOtpType;
   const code = searchParams.get("code");
   const next = authReturnTarget(searchParams.get("next"));
+  const recovering = next === "/update-password";
   const errorDescription = searchParams.get("error_description") || searchParams.get("error");
 
   // Supabase sometimes bounces failed redirects with error_* query params and no token.
   if (errorDescription && !token_hash && !code) {
+    if (recovering) {
+      return authRedirect("/reset", {
+        error: "That reset link is invalid, expired, or already used. Request a new one below.",
+      });
+    }
     return authRedirect("/login", {
       error: errorDescription.slice(0, 300),
       next,
@@ -47,6 +53,11 @@ export async function GET(request: NextRequest) {
       return authRedirect("/login", { verified: "1", next });
     }
     console.error("auth_confirm_verify_otp_failed", error.message);
+    if (recovering) {
+      return authRedirect("/reset", {
+        error: "That reset link is invalid, expired, or already used. Request a new one below.",
+      });
+    }
     return authRedirect("/login", {
       error: "Email confirmation link is invalid or expired. Please sign in or request a new link.",
       next,
@@ -65,6 +76,12 @@ export async function GET(request: NextRequest) {
       return authRedirect("/login", { verified: "1", next });
     }
     console.error("auth_confirm_exchange_code_failed", error.message);
+    if (recovering) {
+      return authRedirect("/reset", {
+        error:
+          "That reset link could not be used on this device. Request a new one below and open it in the same browser you request it from.",
+      });
+    }
     return authRedirect("/login", {
       error:
         "Email confirmation could not complete on this device. Open the link in the same browser you used to sign up, or sign in if the account is already active.",
