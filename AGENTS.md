@@ -32,8 +32,8 @@
   - Begin Operator Intake -> local intake terminal
   - Browse Case Files -> `https://play.veildaemon.app/`
 - Discord access belongs behind the intake result:
-  - PASS -> `operator-*` route keys resolved by `/api/route`
-  - CLAIMED / fail-state -> `triage-*` route keys resolved by `/api/route`
+  - PASS -> `operator-*` route keys resolved by the Supabase `discord-route` function
+  - CLAIMED / fail-state -> `triage-*` route keys resolved by the Supabase `discord-route` function
 - Do not add a public top-level Discord button unless the user explicitly reverses this rule.
 - External links must open in a new tab with `target="_blank"` and `rel="noopener noreferrer"`.
 
