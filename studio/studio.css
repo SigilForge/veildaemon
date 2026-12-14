@@ -70,7 +70,12 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  background: var(--void);
+  /* Background art survives the SigilForge restyle; the side vignette keeps
+     the void palette reading as void over it. */
+  background:
+    linear-gradient(90deg, rgba(5, 7, 9, 0.62), rgba(5, 7, 9, 0.16), rgba(5, 7, 9, 0.62)),
+    url("../assets/background.webp") center top / cover no-repeat fixed,
+    var(--void);
 }
 
 body {
