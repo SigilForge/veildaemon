@@ -859,6 +859,16 @@ textarea {
   resize: vertical;
 }
 
+/* The full-width, tap-height rule above is for text fields only. */
+input[type="checkbox"],
+input[type="radio"] {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  min-height: 0;
+  padding: 0;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
