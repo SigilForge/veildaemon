@@ -2103,7 +2103,7 @@ body.surface-subpage .operator-preview-panel {
     justify-content: center;
     gap: .22rem;
     text-align: center;
-    font-size: clamp(.48rem, 1.8vw, .55rem);
+    font-size: .625rem;
     letter-spacing: .04em;
     line-height: 1;
     writing-mode: horizontal-tb;
@@ -2115,7 +2115,7 @@ body.surface-subpage .operator-preview-panel {
     transform: translateY(-.12rem);
   }
   .surface-tabs .surface-tab strong {
-    font-size: clamp(.38rem, 1.5vw, .46rem);
+    font-size: .625rem;
     letter-spacing: .04em;
   }
   .casefile-drawer,
