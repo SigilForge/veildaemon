@@ -14,7 +14,7 @@ const rightsDir = path.join(root, "rights");
 const outArg = process.argv.slice(2).find((arg) => arg.startsWith("--out="));
 const outDir = outArg ? path.resolve(outArg.slice("--out=".length)) : rightsDir;
 
-const styleVersion = "20261213-sigil1";
+const styleVersion = "20261214-sigil2";
 const qrAssetVersion = "20260728-qr-webp1";
 const publicOrigin = "https://veildaemon.app";
 const appOrigin = "https://app.veildaemon.app";
