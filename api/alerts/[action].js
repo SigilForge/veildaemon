@@ -4,7 +4,6 @@ const {
   json,
   queueDiagnostics,
   readBody,
-  recentAlerts,
   requireAdmin,
 } = require("../../lib/alertQueue");
 
@@ -31,12 +30,14 @@ async function handleCurrent(req, res, asList = false) {
     return json(res, 405, { ok: false, error: "Method not allowed." });
   }
 
-  const result = await currentAlert({
-    holdMs: req.query && req.query.holdMs,
-    minHoldMs: req.query && req.query.minHoldMs,
-    maxAgeMs: req.query && req.query.maxAgeMs,
-    client: req.query && req.query.client,
-  });
+  // ponytail: open while ALERT_OVERLAY_TOKEN is unset so live OBS sources keep working; set it to close.
+  const expected = process.env.ALERT_OVERLAY_TOKEN;
+  if (expected && (req.query && req.query.token) !== expected) {
+    return json(res, 401, { ok: false, error: "Alert overlay token rejected." });
+  }
+
+  // Timing is fixed server-side: a caller-supplied maxAgeMs could discard the whole queue.
+  const result = await currentAlert({ client: req.query && req.query.client });
 
   return json(res, 200, {
     ok: true,
@@ -45,23 +46,6 @@ async function handleCurrent(req, res, asList = false) {
     expiresAt: result.expiresAt,
     promoted: result.promoted,
     seenBy: result.seenBy,
-    diagnostics: result.diagnostics,
-  });
-}
-
-async function handleFeed(req, res) {
-  if (req.method !== "GET") {
-    res.setHeader("Allow", "GET");
-    return json(res, 405, { ok: false, error: "Method not allowed." });
-  }
-
-  const result = await recentAlerts({
-    count: req.query && req.query.count,
-    since: req.query && req.query.since,
-  });
-  return json(res, 200, {
-    ok: true,
-    alerts: result.alerts,
     diagnostics: result.diagnostics,
   });
 }
@@ -109,7 +93,6 @@ module.exports = async function handler(req, res) {
     const action = routeAction(req);
     if (action === "current") return await handleCurrent(req, res);
     if (action === "next") return await handleCurrent(req, res, true);
-    if (action === "feed") return await handleFeed(req, res);
     if (action === "health") return await handleHealth(req, res);
     if (action === "test") return await handleTest(req, res);
 

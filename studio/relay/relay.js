@@ -5,6 +5,7 @@
   const MAX_SOURCE = 40000;
   const GENERATION_TIMEOUT_MS = 240000;
   const CHARACTER_ENDPOINT = "/api/character";
+  const HOSTED_TOKEN_KEY = "relayAccessToken";
   const LOCAL_CHARACTER_ENDPOINT = "http://127.0.0.1:4174/api/character";
   const IS_LOCAL_BRIDGE = ["127.0.0.1", "localhost"].includes(window.location.hostname);
   const state = {
@@ -1056,6 +1057,16 @@
     return { ...options, mode: "cors", targetAddressSpace: "loopback" };
   }
 
+  // Asked once per browser; a rejected token is forgotten so the next draft asks again.
+  function hostedAccessToken() {
+    let token = window.localStorage.getItem(HOSTED_TOKEN_KEY);
+    if (!token) {
+      token = (window.prompt("Relay access token") || "").trim();
+      if (token) window.localStorage.setItem(HOSTED_TOKEN_KEY, token);
+    }
+    return token;
+  }
+
   async function requestCharacterEngine(endpoint, messages, local) {
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), GENERATION_TIMEOUT_MS);
@@ -1066,8 +1077,10 @@
         headers: { "Content-Type": "application/json", "X-Relay-Request": "character-v1" },
         body: JSON.stringify({ messages }),
       };
+      if (!local) options.headers.Authorization = `Bearer ${hostedAccessToken()}`;
       const response = await fetch(endpoint, local ? localFetchOptions(options) : options);
       const payload = await response.json().catch(() => ({}));
+      if (!local && response.status === 401) window.localStorage.removeItem(HOSTED_TOKEN_KEY);
       if (!response.ok) {
         const error = new Error(payload.error || `Character engine returned HTTP ${response.status}.`);
         error.engine = local ? "local" : "hosted";

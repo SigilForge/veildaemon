@@ -1,3 +1,5 @@
+const crypto = require("crypto");
+
 const MAX_BODY_BYTES = 60_000;
 const MAX_MESSAGE_CHARS = 48_000;
 // gpt-5-mini counts reasoning + visible JSON against max_output_tokens. 2400 routinely
@@ -85,6 +87,13 @@ function authorizedRequest(req) {
   } catch (_error) {
     return false;
   }
+}
+
+// The headers above are set by any script; this secret is what actually limits spend.
+function hasAccessToken(req, expected) {
+  const supplied = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  const digest = (value) => crypto.createHash("sha256").update(value).digest();
+  return crypto.timingSafeEqual(digest(supplied), digest(expected));
 }
 
 function rateKey(req) {
@@ -210,6 +219,9 @@ module.exports = async function handler(req, res) {
     return send(res, 405, { status: "error", error: "METHOD_NOT_ALLOWED" });
   }
   if (!authorizedRequest(req)) return send(res, 401, { status: "error", error: "UNAUTHORIZED" });
+  const accessToken = process.env.RELAY_ACCESS_TOKEN;
+  if (!accessToken) return send(res, 503, { status: "error", error: "HOSTED_ENGINE_NOT_CONFIGURED" });
+  if (!hasAccessToken(req, accessToken)) return send(res, 401, { status: "error", error: "UNAUTHORIZED" });
   const rate = consumeRateLimit(req);
   const rateHeaders = { "X-RateLimit-Limit": String(RATE_LIMIT), "X-RateLimit-Remaining": String(rate.remaining), "X-RateLimit-Reset": String(Math.ceil(rate.resetAt / 1000)) };
   if (!rate.allowed) return send(res, 429, { status: "error", error: "RATE_LIMITED" }, rateHeaders);
