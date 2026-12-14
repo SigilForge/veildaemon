@@ -1,5 +1,6 @@
 const {
   buildStats,
+  allowSubmit,
   createAnomalyLog,
   createReport,
   generatePublicDraft,
@@ -11,6 +12,7 @@ const {
   reportBackend,
   requireReportAdmin,
   sanitizePublicDraft,
+  withStoreLock,
   writeAnomalyLogs,
   writeReports,
 } = require("../../lib/reportsStore");
@@ -75,7 +77,7 @@ async function handlePreview(req, res) {
 
   const rawBody = await readBody(req);
   const input = rawBody ? JSON.parse(rawBody) : {};
-  const report = createReport(input, []);
+  const report = createReport(input);
   const publicDraft = sanitizePublicDraft(report.publicDraft, report);
   return json(res, 200, { ok: true, publicDraft });
 }
@@ -86,13 +88,19 @@ async function handleSubmit(req, res) {
     return json(res, 405, { ok: false, error: "Method not allowed." });
   }
 
+  if (!(await allowSubmit(req))) {
+    return json(res, 429, { ok: false, error: "Intake limit reached. Try again later." });
+  }
+
   const rawBody = await readBody(req);
   const input = rawBody ? JSON.parse(rawBody) : {};
-  const reports = await readReports();
-  const report = createReport(input, reports);
+  const report = createReport(input);
   report.publicDraft = { ...report.publicDraft, reportId: report.id };
-  reports.unshift(report);
-  await writeReports(reports);
+  await withStoreLock(async () => {
+    const reports = await readReports();
+    reports.unshift(report);
+    await writeReports(reports);
+  });
 
   console.log(JSON.stringify({
     marker: "VEILCORP_AFTER_ACTION_REPORT",
@@ -117,12 +125,18 @@ async function handleAnomalySubmit(req, res) {
     return json(res, 405, { ok: false, error: "Method not allowed." });
   }
 
+  if (!(await allowSubmit(req))) {
+    return json(res, 429, { ok: false, error: "Intake limit reached. Try again later." });
+  }
+
   const rawBody = await readBody(req);
   const input = rawBody ? JSON.parse(rawBody) : {};
-  const logs = await readAnomalyLogs();
-  const log = createAnomalyLog(input, logs);
-  logs.unshift(log);
-  await writeAnomalyLogs(logs);
+  const log = createAnomalyLog(input);
+  await withStoreLock(async () => {
+    const logs = await readAnomalyLogs();
+    logs.unshift(log);
+    await writeAnomalyLogs(logs);
+  });
 
   console.log(JSON.stringify({
     marker: "VEILCORP_VOLUNTEERED_ANOMALY_LOG",
@@ -177,47 +191,49 @@ async function handleAdmin(req, res) {
 
   const rawBody = await readBody(req);
   const input = rawBody ? JSON.parse(rawBody) : {};
-  const reports = await readReports();
-  const index = reports.findIndex((report) => report.id === input.id);
+  return withStoreLock(async () => {
+    const reports = await readReports();
+    const index = reports.findIndex((report) => report.id === input.id);
 
-  if (index < 0) {
-    return json(res, 404, { ok: false, error: "Report not found." });
-  }
-
-  const record = reports[index];
-  if (input.action === "draft") {
-    record.publicDraft = sanitizePublicDraft(input.publicDraft, record);
-    record.updatedAt = new Date().toISOString();
-  } else if (input.action === "approve") {
-    if (!record.publicDraftApproved) {
-      return json(res, 409, {
-        ok: false,
-        error: "Submitter redaction approval was not granted for this report.",
-      });
+    if (index < 0) {
+      return json(res, 404, { ok: false, error: "Report not found." });
     }
 
-    record.consentPublic = true;
-    record.publicDraft = sanitizePublicDraft(input.publicDraft || record.publicDraft, record);
-    record.status = "approved";
-    record.publishedAt = new Date().toISOString();
-    record.updatedAt = record.publishedAt;
-  } else if (input.action === "reject") {
-    record.status = "rejected";
-    record.updatedAt = new Date().toISOString();
-  } else if (input.action === "review") {
-    record.status = "under_review";
-    record.updatedAt = new Date().toISOString();
-  } else if (input.action === "delete") {
-    reports.splice(index, 1);
-    await writeReports(reports);
-    return json(res, 200, { ok: true, report: null });
-  } else {
-    return json(res, 400, { ok: false, error: "Unknown report action." });
-  }
+    const record = reports[index];
+    if (input.action === "draft") {
+      record.publicDraft = sanitizePublicDraft(input.publicDraft, record);
+      record.updatedAt = new Date().toISOString();
+    } else if (input.action === "approve") {
+      if (!record.publicDraftApproved) {
+        return json(res, 409, {
+          ok: false,
+          error: "Submitter redaction approval was not granted for this report.",
+        });
+      }
 
-  reports[index] = record;
-  await writeReports(reports);
-  return json(res, 200, { ok: true, report: adminReport(record) });
+      record.consentPublic = true;
+      record.publicDraft = sanitizePublicDraft(input.publicDraft || record.publicDraft, record);
+      record.status = "approved";
+      record.publishedAt = new Date().toISOString();
+      record.updatedAt = record.publishedAt;
+    } else if (input.action === "reject") {
+      record.status = "rejected";
+      record.updatedAt = new Date().toISOString();
+    } else if (input.action === "review") {
+      record.status = "under_review";
+      record.updatedAt = new Date().toISOString();
+    } else if (input.action === "delete") {
+      reports.splice(index, 1);
+      await writeReports(reports);
+      return json(res, 200, { ok: true, report: null });
+    } else {
+      return json(res, 400, { ok: false, error: "Unknown report action." });
+    }
+
+    reports[index] = record;
+    await writeReports(reports);
+    return json(res, 200, { ok: true, report: adminReport(record) });
+  });
 }
 
 async function handleAnomalyAdmin(req, res) {
@@ -239,32 +255,34 @@ async function handleAnomalyAdmin(req, res) {
 
   const rawBody = await readBody(req);
   const input = rawBody ? JSON.parse(rawBody) : {};
-  const logs = await readAnomalyLogs();
-  const index = logs.findIndex((log) => log.id === input.id);
+  return withStoreLock(async () => {
+    const logs = await readAnomalyLogs();
+    const index = logs.findIndex((log) => log.id === input.id);
 
-  if (index < 0) {
-    return json(res, 404, { ok: false, error: "Anomaly log not found." });
-  }
+    if (index < 0) {
+      return json(res, 404, { ok: false, error: "Anomaly log not found." });
+    }
 
-  const record = logs[index];
-  if (input.action === "hold") {
-    record.status = "held";
-    record.updatedAt = new Date().toISOString();
-    logs[index] = record;
-  } else if (input.action === "review") {
-    record.status = "under_review";
-    record.updatedAt = new Date().toISOString();
-    logs[index] = record;
-  } else if (input.action === "delete") {
-    logs.splice(index, 1);
-  } else {
-    return json(res, 400, { ok: false, error: "Unknown anomaly action." });
-  }
+    const record = logs[index];
+    if (input.action === "hold") {
+      record.status = "held";
+      record.updatedAt = new Date().toISOString();
+      logs[index] = record;
+    } else if (input.action === "review") {
+      record.status = "under_review";
+      record.updatedAt = new Date().toISOString();
+      logs[index] = record;
+    } else if (input.action === "delete") {
+      logs.splice(index, 1);
+    } else {
+      return json(res, 400, { ok: false, error: "Unknown anomaly action." });
+    }
 
-  await writeAnomalyLogs(logs);
-  return json(res, 200, {
-    ok: true,
-    anomalyLog: input.action === "delete" ? null : adminAnomalyLog(record),
+    await writeAnomalyLogs(logs);
+    return json(res, 200, {
+      ok: true,
+      anomalyLog: input.action === "delete" ? null : adminAnomalyLog(record),
+    });
   });
 }
 
@@ -285,6 +303,6 @@ module.exports = async function handler(req, res) {
 
     return json(res, 404, { ok: false, error: "Report route not found." });
   } catch (error) {
-    return json(res, 400, { ok: false, error: error.message });
+    return json(res, error.statusCode || 400, { ok: false, error: error.message });
   }
 };
