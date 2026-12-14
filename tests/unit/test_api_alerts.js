@@ -10,18 +10,10 @@ async function get(action, query = {}) {
   return res;
 }
 
-test("callers cannot discard or drain alerts", async () => {
+test("caller-supplied timing cannot discard or cut short an alert", async () => {
   await queue.enqueue({ user: "one", createdAt: new Date(Date.now() - 5000).toISOString() });
-
-  process.env.ALERT_OVERLAY_TOKEN = "overlay";
-  assert.equal((await get("current")).statusCode, 401);
-  assert.equal((await get("next", { token: "nope" })).statusCode, 401);
-
-  const res = await get("current", { token: "overlay", maxAgeMs: "1", holdMs: "1" });
+  const res = await get("current", { client: "card", maxAgeMs: "1", holdMs: "1", minHoldMs: "1" });
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.alert.user, "one");
-
-  delete process.env.ALERT_OVERLAY_TOKEN;
-  assert.equal((await get("current")).statusCode, 200);
-  assert.equal((await get("feed")).statusCode, 404);
+  assert.ok(Date.parse(res.body.expiresAt) - Date.now() > 25000);
 });

@@ -6,7 +6,6 @@
   const FAST_WINDOW_MS = 30000;
   const DEEP_IDLE_AFTER_MS = 300000;
   const params = new URLSearchParams(window.location.search);
-  const tokenQuery = params.get("token") ? `&token=${encodeURIComponent(params.get("token"))}` : "";
   const debugEnabled = params.get("debug") === "1";
   const debugPoll = params.get("debugPoll") === "1";
   const paused = params.get("paused") === "1" || (debugEnabled && !debugPoll);
@@ -87,7 +86,7 @@
 
   function updateDebug() {
     if (!debugEnabled) return;
-    debugFields.apiUrl.textContent = `${API_PATH}?client=card&ts=${Date.now()}`;
+    debugFields.apiUrl.textContent = `${API_PATH}?client=card&holdMs=30000&minHoldMs=8000&maxAgeMs=120000&ts=${Date.now()}`;
     debugFields.polling.textContent = String(!state.paused);
     debugFields.interval.textContent = state.paused ? "paused" : `${state.currentPollInterval}ms`;
     debugFields.lastPoll.textContent = state.lastPoll;
@@ -208,7 +207,7 @@
       return;
     }
 
-    const apiUrl = `${API_PATH}?client=card&ts=${Date.now()}${tokenQuery}`;
+    const apiUrl = `${API_PATH}?client=card&holdMs=30000&minHoldMs=8000&maxAgeMs=120000&ts=${Date.now()}`;
     state.polling = true;
     state.pollInFlight = true;
     state.lastPoll = new Date().toISOString();

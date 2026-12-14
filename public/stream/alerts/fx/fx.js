@@ -7,7 +7,6 @@
   const DEEP_IDLE_AFTER_MS = 300000;
   const EFFECT_MS = 3600;
   const params = new URLSearchParams(window.location.search);
-  const tokenQuery = params.get("token") ? `&token=${encodeURIComponent(params.get("token"))}` : "";
   const debugEnabled = params.get("debug") === "1";
   const paused = params.get("paused") === "1";
   const boundsEnabled = params.get("bounds") === "1";
@@ -63,12 +62,12 @@
   }
 
   function apiUrl() {
-    return `${API_PATH}?client=fx&ts=${Date.now()}${tokenQuery}`;
+    return `${API_PATH}?client=fx&holdMs=30000&minHoldMs=8000&maxAgeMs=120000&ts=${Date.now()}`;
   }
 
   function updateDebug() {
     if (!debugEnabled) return;
-    debugFields.api.textContent = apiUrl().replace(tokenQuery, "");
+    debugFields.api.textContent = apiUrl();
     debugFields.polling.textContent = String(!paused);
     debugFields.status.textContent = String(state.lastStatus);
     debugFields.lastPoll.textContent = state.lastPoll;
