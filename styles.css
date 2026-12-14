@@ -1366,7 +1366,7 @@ footer {
 .casefile-tab strong {
   display: none;
   color: rgba(216,210,189,.66);
-  font-size: .53rem;
+  font-size: .625rem;
   font-weight: 700;
   letter-spacing: .08em;
   line-height: 1.1;
@@ -1565,7 +1565,7 @@ footer {
   right: .85rem;
   top: .62rem;
   color: rgba(216,210,189,.28);
-  font-size: .56rem;
+  font-size: .625rem;
   font-weight: 800;
   letter-spacing: .16em;
   transform: rotate(.5deg);
@@ -1700,7 +1700,7 @@ body.report-surface .surface-tabs {
 .surface-tabs .surface-tab strong {
   display: block;
   color: rgba(216,210,189,.66);
-  font-size: .48rem;
+  font-size: .625rem;
   letter-spacing: .08em;
 }
 .surface-tabs .surface-tab:hover,
@@ -1890,7 +1890,7 @@ body.surface-subpage .operator-preview-panel {
 .preview-entry span {
   display: block;
   color: var(--cyan);
-  font-size: .62rem;
+  font-size: .625rem;
   font-weight: 800;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -1953,7 +1953,7 @@ body.surface-subpage .operator-preview-panel {
     border: 1px solid rgba(185,84,255,.44);
     border-right: 0;
     border-radius: .42rem 0 0 .42rem;
-    font-size: .62rem;
+    font-size: .625rem;
     letter-spacing: .1em;
     box-shadow: -10px 14px 28px rgba(0,0,0,.4), inset .35rem 0 0 rgba(185,84,255,.08);
   }
@@ -1994,7 +1994,7 @@ body.surface-subpage .operator-preview-panel {
     top: clamp(1rem, 11vh, 4rem);
     width: 2.75rem;
     height: 10.65rem;
-    font-size: .62rem;
+    font-size: .625rem;
     letter-spacing: .1em;
   }
   .recovered-reports-drawer.is-open .recovered-reports-tab {

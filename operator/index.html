@@ -17,7 +17,7 @@
   <link rel="icon" href="../favicon.ico?v=20260924-veilcorp1" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/veilcorp/favicon-32x32.png?v=20260924-veilcorp1" />
   <link rel="preload" href="../assets/background.webp" as="image" />
-  <link rel="stylesheet" href="./operator.css?v=20260803-veilcorpdesign1" />
+  <link rel="stylesheet" href="./operator.css?v=20261213-type1" />
   <script src="https://analytics.ahrefs.com/analytics.js" data-key="S+lLE7cqoR0zD/Mvx39AJg" async></script>
 </head>
 <body class="operator-surface">
@@ -344,7 +344,7 @@
 
             <article class="sheet-card operator-notes immediate-notes-card">
               <p class="card-label">Immediate Notes</p>
-              <textarea name="quickNotes" rows="4" placeholder="Scene facts, table reminders, current risk."></textarea>
+              <textarea name="quickNotes" aria-label="Quick notes" rows="4" placeholder="Scene facts, table reminders, current risk."></textarea>
             </article>
           </div>
 
@@ -597,7 +597,7 @@
           <p class="kicker">OPERATOR — CELL CONNECTION</p>
           <p class="local-note" id="cell-connect-status">LOCAL — not connected to a Cell.</p>
           <div class="data-actions cell-connect-form">
-            <input type="text" id="cell-connect-code" maxlength="6" placeholder="Cell Code" autocomplete="off" autocapitalize="characters" />
+            <input type="text" id="cell-connect-code" aria-label="Cell Code" maxlength="6" placeholder="Cell Code" autocomplete="off" autocapitalize="characters" />
             <button class="button primary" type="button" id="cell-connect-join">Connect to Cell</button>
             <button class="button ghost" type="button" id="cell-connect-leave" hidden>Disconnect</button>
           </div>
@@ -606,7 +606,7 @@
             <p class="kicker">CELL CHAT</p>
             <div class="cell-chat-list" id="cell-chat-list" aria-live="polite"></div>
             <form class="cell-chat-form" id="cell-chat-form">
-              <input type="text" id="cell-chat-input" maxlength="2000" placeholder="Message the table..." autocomplete="off" />
+              <input type="text" id="cell-chat-input" aria-label="Message the table" maxlength="2000" placeholder="Message the table..." autocomplete="off" />
               <button class="button" type="submit">Send</button>
             </form>
           </div>

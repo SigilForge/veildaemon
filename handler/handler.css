@@ -207,7 +207,7 @@ h2 {
 }
 
 .handler-module-nav-group-label {
-  font-size: .58rem;
+  font-size: .625rem;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -626,7 +626,7 @@ body.is-player-view .wind-down-panel {
 .handler-line-tracker .pip-derived {
   margin: 0;
   color: var(--muted);
-  font-size: .62rem;
+  font-size: .625rem;
   line-height: 1.35;
   text-transform: uppercase;
 }
@@ -663,7 +663,7 @@ body.is-player-view .wind-down-panel {
   grid-column: 1 / -1;
   margin: 0;
   color: var(--muted);
-  font-size: .58rem;
+  font-size: .625rem;
   letter-spacing: .04em;
   text-transform: uppercase;
 }
@@ -813,7 +813,7 @@ body.is-player-view .wind-down-panel {
 }
 
 .track-prompt-status {
-  font-size: .6rem;
+  font-size: .625rem;
   font-weight: 800;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -844,7 +844,7 @@ body.is-player-view .wind-down-panel {
 .track-prompt-meta dt {
   margin: 0;
   color: var(--muted);
-  font-size: .58rem;
+  font-size: .625rem;
   letter-spacing: .1em;
   text-transform: uppercase;
 }
@@ -1533,7 +1533,7 @@ select:focus {
   color: var(--text);
 }
 .seat-roster-item-status {
-  font-size: .62rem;
+  font-size: .625rem;
   color: var(--muted);
 }
 .seat-roster-item-status.is-pending {
@@ -1545,7 +1545,7 @@ select:focus {
 
 .cell-sync-status {
   margin: 0;
-  font-size: .62rem;
+  font-size: .625rem;
   line-height: 1.4;
   color: var(--muted);
 }
@@ -1558,7 +1558,7 @@ select:focus {
   border: 1px solid rgba(137, 255, 218, .14);
   background: rgba(0, 0, 0, .22);
   color: var(--text);
-  font-size: .62rem;
+  font-size: .625rem;
   line-height: 1.4;
   white-space: pre-wrap;
 }
@@ -1589,7 +1589,7 @@ select:focus {
 }
 
 .seat-roster-seat-status {
-  font-size: .58rem;
+  font-size: .625rem;
   letter-spacing: .04em;
   color: var(--muted);
 }
@@ -1601,13 +1601,13 @@ select:focus {
   flex: 0 0 auto;
   min-width: 0;
   padding: .15rem .4rem;
-  font-size: .6rem;
+  font-size: .625rem;
 }
 
 .button.small {
   min-height: 1.7rem;
   padding: .32rem .5rem;
-  font-size: .6rem;
+  font-size: .625rem;
 }
 
 /* Handler Cells dashboard -- one Handler, many independent Cells. Single column always, same
@@ -1655,19 +1655,19 @@ select:focus {
 }
 
 .cells-list-item-code {
-  font-size: .62rem;
+  font-size: .625rem;
   letter-spacing: .08em;
   color: var(--muted);
 }
 
 .cells-list-item-status {
-  font-size: .6rem;
+  font-size: .625rem;
   letter-spacing: .06em;
   color: var(--cyan);
 }
 
 .cells-list-item-connected {
-  font-size: .58rem;
+  font-size: .625rem;
   letter-spacing: .04em;
   color: var(--purple);
   margin-left: auto;
@@ -1709,7 +1709,7 @@ select:focus {
 
 .cells-history-item span {
   color: var(--muted);
-  font-size: .62rem;
+  font-size: .625rem;
 }
 
 /* Cell-scoped chat -- seated-only, sender name never email (server-resolved). */
@@ -1726,7 +1726,7 @@ select:focus {
 .cell-chat-empty {
   margin: 0;
   color: var(--muted);
-  font-size: .62rem;
+  font-size: .625rem;
 }
 .cell-chat-line {
   font-size: .66rem;
@@ -1737,7 +1737,7 @@ select:focus {
 }
 .cell-chat-line time {
   color: var(--muted);
-  font-size: .58rem;
+  font-size: .625rem;
   margin-left: .35rem;
 }
 .cell-chat-line p {
@@ -1777,7 +1777,7 @@ select:focus {
 
 .late-send-info span {
   display: block;
-  font-size: .6rem;
+  font-size: .625rem;
   color: var(--muted);
   line-height: 1.3;
   margin-top: .15rem;
@@ -1790,7 +1790,7 @@ select:focus {
 }
 
 .late-send-actions .button {
-  font-size: .62rem;
+  font-size: .625rem;
   padding: .25rem .45rem;
   min-height: 1.6rem;
 }
@@ -1896,7 +1896,7 @@ select:focus {
 .risk-chip span {
   display: block;
   color: var(--cyan);
-  font-size: .6rem;
+  font-size: .625rem;
   font-weight: 800;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -2002,7 +2002,7 @@ body[data-handler-mode="live"] .player-grid {
   color: var(--muted);
   cursor: pointer;
   font: inherit;
-  font-size: .62rem;
+  font-size: .625rem;
   font-weight: 800;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -2583,7 +2583,7 @@ body.is-player-view .private-panel {
   .sb-kicker {
     margin: 0 0 .2rem;
     font-family: Consolas, monospace;
-    font-size: .58rem;
+    font-size: .625rem;
     letter-spacing: .08em;
     color: #444;
   }
@@ -2611,10 +2611,10 @@ body.is-player-view .private-panel {
 
   .sb-field-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem; margin-bottom: .2rem; }
   .sb-field { display: flex; flex-direction: column; gap: .05rem; }
-  .sb-field span { font-size: .56rem; letter-spacing: .04em; text-transform: uppercase; color: #555; }
+  .sb-field span { font-size: .625rem; letter-spacing: .04em; text-transform: uppercase; color: #555; }
   .sb-field strong { font-size: .68rem; border-bottom: 1px solid #999; min-height: 1em; }
 
-  .sb-clock-line { font-size: .62rem; margin: .15rem 0 0; }
+  .sb-clock-line { font-size: .625rem; margin: .15rem 0 0; }
 
   .sb-operator-list, .sb-npc-list {
     margin: 0;
@@ -2627,17 +2627,17 @@ body.is-player-view .private-panel {
     gap: .05rem;
     border-bottom: 1px dotted #999;
     padding: .18rem 0;
-    font-size: .62rem;
+    font-size: .625rem;
   }
-  .sb-operator-list li span, .sb-npc-list li span { color: #444; font-size: .58rem; }
+  .sb-operator-list li span, .sb-npc-list li span { color: #444; font-size: .625rem; }
 
-  .sb-empty { font-size: .6rem; color: #666; margin: 0; font-style: italic; }
+  .sb-empty { font-size: .625rem; color: #666; margin: 0; font-style: italic; }
 
   .sb-footer {
     margin-top: .3rem;
     padding-top: .2rem;
     border-top: 1px solid #333;
-    font-size: .54rem;
+    font-size: .625rem;
     color: #444;
   }
 }
@@ -2792,7 +2792,7 @@ body.is-player-view .private-panel {
   color: var(--cyan);
 }
 .session-reward-status {
-  font-size: .62rem;
+  font-size: .625rem;
   padding: .1rem .45rem;
   border-radius: 2px;
   text-transform: uppercase;

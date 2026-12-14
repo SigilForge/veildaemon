@@ -11,7 +11,7 @@
   <link rel="icon" href="../../favicon.ico?v=20260924-veilcorp1" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/icons/veilcorp/favicon-32x32.png?v=20260924-veilcorp1" />
   <link rel="preload" href="../../assets/background.webp" as="image" />
-  <link rel="stylesheet" href="../handler.css?v=20260803-veilcorpdesign1" />
+  <link rel="stylesheet" href="../handler.css?v=20261213-type1" />
   <link rel="stylesheet" href="../handler-clue-integrity.css?v=20260630-cluereveal2" />
   <link rel="stylesheet" href="./live-flow.css?v=20260803-livefocus1" />
   <script src="https://analytics.ahrefs.com/analytics.js" data-key="S+lLE7cqoR0zD/Mvx39AJg" async></script>
@@ -405,7 +405,7 @@
             <p class="panel-note" id="cell-operation-status">No Operation started in this Cell yet.</p>
             <p class="panel-note" id="cell-operation-needlepoint-empty" hidden>No Needlepoints yet -- <a id="cell-operation-weave-link" href="../weave/">create one on the Weave dashboard</a> before starting an Operation.</p>
             <div class="cell-sync-actions" id="cell-operation-needlepoint-picker" role="group" aria-label="Needlepoint picker" hidden>
-              <select id="cell-operation-needlepoint-select"></select>
+              <select id="cell-operation-needlepoint-select" aria-label="Needlepoint for the next Operation"></select>
             </div>
             <div class="cell-sync-actions" role="group" aria-label="Operation lifecycle controls">
               <button class="button primary" id="cell-operation-start" type="button">Start Operation</button>
@@ -417,7 +417,7 @@
             <summary class="kicker">WEAVE &amp; THREADS</summary>
             <p class="panel-note" id="cell-weave-summary"></p>
             <div class="cell-sync-actions" role="group" aria-label="Pull in a Thread">
-              <select id="cell-weave-thread-picker"><option value="">-- pull in a Thread --</option></select>
+              <select id="cell-weave-thread-picker" aria-label="Thread to pull in"><option value="">-- pull in a Thread --</option></select>
               <button class="button ghost small" type="button" id="cell-weave-thread-link">Link</button>
             </div>
             <p class="kicker">KNOWN THREADS (this Operation)</p>
@@ -442,7 +442,7 @@
             does not permit nested forms (the parser silently drops an inner <form> tag,
             stripping it from the DOM entirely rather than raising an error). -->
             <div class="cell-chat-form" id="cell-chat-form">
-              <input type="text" id="cell-chat-input" maxlength="2000" placeholder="Message the table..." autocomplete="off" />
+              <input type="text" id="cell-chat-input" aria-label="Message the table" maxlength="2000" placeholder="Message the table..." autocomplete="off" />
               <button class="button" type="button" id="cell-chat-send">Send</button>
             </div>
           </div>
