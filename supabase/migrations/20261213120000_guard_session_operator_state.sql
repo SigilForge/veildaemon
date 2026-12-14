@@ -4,6 +4,7 @@
 -- may only change their own seat while it is 'joined' (sync, or leave).
 --
 -- Deploy the API that writes joins with the service role BEFORE applying this migration.
+-- apply-after-api
 
 create or replace function public.guard_session_operator_state()
 returns trigger

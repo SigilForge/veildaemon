@@ -2,7 +2,7 @@
 
 ## Unified Push Command
 
-To run pre-flight checks, push to GitHub (`origin main`), deploy VeilLink to Vercel (`app.veildaemon.app`), and sync Supabase/Vercel state in one command:
+To run pre-flight checks, push to GitHub (`origin main`), apply migrations and deploy what changed, in one command. What changed is read from the commits not yet on `origin/main`. VeilLink (Cloudflare) deploys every time. Cloudflare deploys need Node 22 (`nvm use 22`).
 
 ```bash
 npm run push
@@ -13,14 +13,18 @@ node scripts/unified-push.mjs
 ```
 
 Options:
-- `--all-vercel`: Force deployment of all Vercel surfaces (VeilLink, Relay, Root API).
+- `--all-vercel`: Force the Relay and Root API Vercel deployments.
 - `--relay`: Include Relay Vercel deployment (`relay.veildaemon.app`).
-- `--root-api`: Include Root Vercel API deployment (`api.veildaemon.app`).
+- `--root-api`: Deploy the Root Vercel API from here. A push to `main` already deploys it through Vercel's Git integration.
+- `--design`: Include the Web Design brochure (`design.veildaemon.app`, Cloudflare Pages).
+- `--skip-vercel`: Skip all deployments, Cloudflare included.
 - `--skip-checks`: Skip pre-flight unit tests and syntax checks.
 - `--skip-supabase-migrations`: Skip `supabase db push`.
 - `--dry-run`: Preview execution steps without running them.
 
 ### Supabase migrations
+
+Migrations run before the push. If one needs the new API first, add the line `-- apply-after-api` to it: the script then deploys the API itself and migrates afterwards.
 
 The push script applies `supabase/migrations/` (repo root — the one linked
 project, `project_id "veildaemon"` in `supabase/config.toml`) via
