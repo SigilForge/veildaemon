@@ -54,6 +54,18 @@ function step(name, ok, detail = "") {
 
 class CanaryFailure extends Error {}
 
+// Cleanup deletes every account at CANARY_EMAIL, so that address must be one
+// only the canary uses. sigilforge@agentmail.to is Vesper's standing test
+// account (kept on Knox's say, 2026-12-14) and must never be touched.
+const PROTECTED_EMAILS = new Set(["sigilforge@agentmail.to", "sigilforge-claude@agentmail.to", "sigilforge-virelle@agentmail.to"]);
+
+function assertThrowawayAddress() {
+  const local = CANARY_EMAIL.split("@")[0] || "";
+  if (PROTECTED_EMAILS.has(CANARY_EMAIL) || !/\+[^@]*canary/.test(local)) {
+    throw new Error(`refusing to run: CANARY_EMAIL must be a +canary plus-address, got ${CANARY_EMAIL}`);
+  }
+}
+
 function adminHeaders() {
   return { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" };
 }
@@ -96,6 +108,7 @@ async function deleteUser(id) {
 }
 
 async function cleanup() {
+  assertThrowawayAddress();
   const ids = await findCanaryUsers();
   for (const id of ids) await deleteUser(id);
   const left = await findCanaryUsers();
@@ -141,6 +154,7 @@ async function waitForArrival(sinceIso) {
 async function main() {
   if (!ANON_KEY) throw new Error("SUPABASE_ANON_KEY is not set");
   if (!SERVICE_KEY) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set");
+  assertThrowawayAddress();
 
   const pre = await cleanup();
   step("pre-clean leftover canary accounts", pre.remaining.length === 0,

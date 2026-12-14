@@ -25,7 +25,9 @@ nobody noticed.
    `sigilforge-claude+veillink-canary@agentmail.to`; AgentMail delivers plus
    addresses to the base inbox).
 5. Always deletes the account with the service-role key and checks that none remain.
-   The `profiles` row cascades with it.
+   The `profiles` row cascades with it. The script refuses to run (and to clean up)
+   unless `CANARY_EMAIL` is a `+...canary` plus-address, so it can never delete a real
+   account such as `sigilforge@agentmail.to`, Vesper's standing test account.
 
 A failure opens an issue assigned to Knox titled
 "Signup canary failing: new VeilLink signups may be broken" (or comments on the open
