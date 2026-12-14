@@ -44,3 +44,36 @@ describe("VeilLink login intent", () => {
     },
   );
 });
+
+describe("VeilLink auth error messages", () => {
+  it("explains a wrong password or unknown account without saying which", async () => {
+    const { authErrorMessage } = await import("@/lib/auth-errors");
+    const msg = authErrorMessage({ code: "invalid_credentials", message: "Invalid login credentials", status: 400 }, "login");
+    expect(msg).toMatch(/don't match an account/);
+    expect(msg).toMatch(/Reset password/);
+  });
+
+  it("tells unconfirmed accounts to use the confirmation email", async () => {
+    const { authErrorMessage } = await import("@/lib/auth-errors");
+    expect(authErrorMessage({ code: "email_not_confirmed", message: "Email not confirmed" }, "login")).toMatch(/confirmation link/);
+  });
+
+  it.each(["{}", "[]", "[object Object]", "", '{"x":1}'])("never surfaces a serialized object (%j)", async (raw) => {
+    const { authErrorMessage } = await import("@/lib/auth-errors");
+    const msg = authErrorMessage({ message: raw, status: 0, name: "AuthRetryableFetchError" }, "login");
+    expect(msg).not.toMatch(/[{}[\]]/);
+    expect(msg).toMatch(/couldn't reach/);
+  });
+
+  it("turns a missing recovery session into a request-a-new-link message", async () => {
+    const { authErrorMessage } = await import("@/lib/auth-errors");
+    expect(authErrorMessage({ name: "AuthSessionMissingError", message: "Auth session missing!", status: 400 }, "update")).toMatch(/reset link has expired/);
+  });
+
+  it("maps a real Supabase wrong-password response through the login action", async () => {
+    signInWithPassword.mockResolvedValue({ error: { code: "invalid_credentials", message: "Invalid login credentials", status: 400 } });
+    const form = new FormData();
+    form.set("next", "/dashboard");
+    await expect(login(form)).rejects.toThrow(/redirect:\/login\?error=That%20email%20and%20password/);
+  });
+});

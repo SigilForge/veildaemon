@@ -10,9 +10,9 @@ export const metadata: Metadata = buildMetadata({
   noIndex: true,
 });
 
-export default async function ResetPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function ResetPage({ searchParams }: { searchParams: Promise<{ error?: string; sent?: string }> }) {
   const params = await searchParams;
   return (
-    <AuthForm title="Reset password" action={resetPassword} submit="Send reset link" error={params.error} reset />
+    <AuthForm title="Reset password" action={resetPassword} submit="Send reset link" error={params.error} sent={Boolean(params.sent)} reset />
   );
 }
