@@ -29,7 +29,7 @@
   <link rel="apple-touch-icon" href="/studio/assets/brand/apple-touch-icon.png?v=20260924-sigilforge1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/studio/studio.css?v=20261016-contact1">
+  <link rel="stylesheet" href="/studio/studio.css?v=20261213-sigil1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -245,8 +245,8 @@
     <!-- 1. Hero -->
     <section class="sub-hero wd-hero" id="overview">
       <div>
-        <p class="eyebrow">Web design · limited intake</p>
         <h1>Get Online Without<br> the <em>Headache</em></h1>
+        <p class="eyebrow">Web design · limited intake</p>
         <p>A clear website that tells people what you do, makes it easy to reach you, and looks professional on the phone—without agency-scale overhead or a process that eats your week.</p>
         <p class="wd-intro-note">SigilForge Studios is accepting a limited number of small-business web projects at introductory portfolio rates. You are not buying “SEO magic.” You are buying a site customers can actually use.</p>
         <div class="hero-actions">
@@ -269,8 +269,8 @@
     <!-- 9. Existing work -->
     <section class="section-block paper" id="existing-work">
       <div class="section-kicker">
-        <p class="eyebrow">Existing work</p>
         <h2>Internally developed properties that show current range.</h2>
+        <p class="eyebrow">Existing work</p>
       </div>
       <div class="wd-work-grid">
         <a class="wd-work-card" href="https://veildaemon.app" target="_blank" rel="noopener noreferrer">
@@ -306,8 +306,8 @@
     <!-- 2. What the service includes -->
     <section class="section-block" id="includes">
       <div class="section-kicker">
-        <p class="eyebrow">What you get</p>
         <h2>Outcomes first. Features only when they serve them.</h2>
+        <p class="eyebrow">What you get</p>
         <p class="wd-lede">Small business owners do not wake up wanting semantic markup. They want the phone to ring, the quote form to get used, and the site to stop embarrassing the business on a customer’s phone.</p>
       </div>
       <div class="capability-grid wd-includes">
@@ -330,8 +330,8 @@
     <!-- 3. Who this is for -->
     <section class="section-block paper" id="who">
       <div class="section-kicker">
-        <p class="eyebrow">Who this is for</p>
         <h2>Owners tired of explaining the business three times before anyone books.</h2>
+        <p class="eyebrow">Who this is for</p>
       </div>
       <ul class="wd-audience">
         <li>Contractors and home-service businesses that need calls and quotes, not a brochure nobody opens</li>
@@ -349,14 +349,14 @@
     <!-- 4. Pricing -->
     <section class="section-block" id="pricing">
       <div class="section-kicker">
-        <p class="eyebrow">Pricing</p>
         <h2>Three clear starting points. One obvious default.</h2>
+        <p class="eyebrow">Pricing</p>
         <p class="wd-lede">Most small businesses land on the Business package. Launch is for a first credible page. Custom is for deeper brand work or interaction. Final pricing follows scope.</p>
       </div>
       <div class="wd-pricing">
         <article class="wd-price-card">
-          <p class="eyebrow">Launch</p>
           <h3>Starting at $250</h3>
+          <p class="eyebrow">Launch</p>
           <p class="wd-price-summary">A single-page presence so people can find you and take the next step.</p>
           <ul>
             <li>One phone-friendly scrolling page</li>
@@ -373,8 +373,8 @@
         </article>
         <article class="wd-price-card featured">
           <p class="wd-badge">Recommended</p>
-          <p class="eyebrow">Business</p>
           <h3>Starting at $500</h3>
+          <p class="eyebrow">Business</p>
           <p class="wd-price-summary">The default professional site for owners who need room to explain, prove, and convert.</p>
           <ul>
             <li>Up to five core pages that answer the usual questions</li>
@@ -390,8 +390,8 @@
           <a class="button primary" href="https://book.stripe.com/8x29AT8X82UbcAYe4724002" target="_blank" rel="noopener noreferrer">Book Business — $500</a>
         </article>
         <article class="wd-price-card">
-          <p class="eyebrow">Custom</p>
           <h3>Starting at $900</h3>
+          <p class="eyebrow">Custom</p>
           <p class="wd-price-summary">When the business needs a stronger brand presence or non-standard interaction.</p>
           <ul>
             <li>Page structures built around how you sell</li>
@@ -414,8 +414,8 @@
     <!-- 5. Optional additions -->
     <section class="section-block paper" id="add-ons">
       <div class="section-kicker">
-        <p class="eyebrow">Optional additions</p>
         <h2>Add only what removes a real bottleneck.</h2>
+        <p class="eyebrow">Optional additions</p>
       </div>
       <div class="wd-addons">
         <div><span>Extra page when one more answer will close the sale</span><strong>Starting at $75</strong></div>
@@ -433,14 +433,14 @@
     <!-- 5b. Care plans -->
     <section class="section-block" id="care-plans">
       <div class="section-kicker">
-        <p class="eyebrow">After launch</p>
         <h2>Website Care Plans</h2>
+        <p class="eyebrow">After launch</p>
         <p class="wd-lede">The build is a one-time project. Care is optional insurance so the site does not quietly rot—security, backups, small updates, and a real human when something breaks. Month-to-month. Cancel anytime. Not a hostage arrangement.</p>
       </div>
       <div class="wd-pricing wd-care-pricing">
         <article class="wd-price-card">
-          <p class="eyebrow">Website Care</p>
           <h3>$40<span class="wd-per">/month</span></h3>
+          <p class="eyebrow">Website Care</p>
           <p class="wd-price-summary">Keep the lights on and the small fires out.</p>
           <ul>
             <li>Security and software updates</li>
@@ -455,8 +455,8 @@
         </article>
         <article class="wd-price-card featured">
           <p class="wd-badge">Recommended</p>
-          <p class="eyebrow">Business Care</p>
           <h3>$75<span class="wd-per">/month</span></h3>
+          <p class="eyebrow">Business Care</p>
           <p class="wd-price-summary">Everything in Website Care, plus room for real monthly updates—and AI-assisted busywork.</p>
           <ul>
             <li>Up to <strong>1 hour</strong> of updates each month</li>
@@ -472,8 +472,8 @@
           <p class="wd-price-fit">The plan most owners should pick after launch.</p>
         </article>
         <article class="wd-price-card">
-          <p class="eyebrow">Growth Partner</p>
           <h3>$150<span class="wd-per">/month</span></h3>
+          <p class="eyebrow">Growth Partner</p>
           <p class="wd-price-summary">A quiet outsourced web and marketing lane when the business is moving every month.</p>
           <ul>
             <li>Everything in Business Care</li>
@@ -492,8 +492,8 @@
 
       <div class="wd-support-split" aria-label="What counts as support">
         <article>
-          <p class="eyebrow">Included in care time</p>
           <h3>No surprise invoice for normal life</h3>
+          <p class="eyebrow">Included in care time</p>
           <ul class="wd-check">
             <li>Update a phone number</li>
             <li>Add a new employee</li>
@@ -506,8 +506,8 @@
           </ul>
         </article>
         <article>
-          <p class="eyebrow">Not included</p>
           <h3>These become separate quotes</h3>
+          <p class="eyebrow">Not included</p>
           <ul class="wd-x">
             <li>Complete redesign</li>
             <li>Online store / ecommerce build</li>
@@ -521,8 +521,8 @@
       </div>
 
       <div class="wd-ai-assist" id="ai-assistant">
-        <p class="eyebrow">What makes this different</p>
         <h2>Not only a website person. Automation-minded support.</h2>
+        <p class="eyebrow">What makes this different</p>
         <p>Business Care and Growth Partner include an <strong>AI Business Assistant</strong> layer: short, practical drafting help that saves owners time without making them learn tools they never wanted.</p>
         <ul class="wd-ai-examples">
           <li>Draft replies to customer emails</li>
@@ -542,8 +542,8 @@
     <!-- 6. Why prices are lower -->
     <section class="section-block" id="why-affordable">
       <div class="wd-why">
-        <p class="eyebrow">Why the pricing is lower</p>
         <h2>Not cheap work. Portfolio-building rates.</h2>
+        <p class="eyebrow">Why the pricing is lower</p>
         <p>SigilForge Studios is intentionally building its external client portfolio. Rather than charging full agency rates from day one, introductory pricing is available on a limited number of projects while establishing long-term client relationships.</p>
         <p>You work directly with the person designing and building the site—no layers of project managers, no outsourced status emails, no mystery handoffs. Reduced price reflects portfolio stage and direct delivery, not disposable standards.</p>
         <p class="wd-why-note">Completed work may be requested for the Studio portfolio, with your approval. Portfolio use is optional. Permission will be asked; it is never required as a condition of the project.</p>
@@ -553,8 +553,8 @@
     <!-- 7. Process -->
     <section class="section-block" id="process">
       <div class="section-kicker">
-        <p class="eyebrow">Process</p>
         <h2>Five steps. No black box.</h2>
+        <p class="eyebrow">Process</p>
       </div>
       <ol class="timeline about-timeline wd-process">
         <li>
@@ -599,8 +599,8 @@
     <!-- 8. Payment and project terms -->
     <section class="section-block" id="terms">
       <div class="section-kicker">
-        <p class="eyebrow">Payment and project terms</p>
         <h2>Plain-language working terms.</h2>
+        <p class="eyebrow">Payment and project terms</p>
         <p class="wd-lede">These describe how projects usually run. They are not formal legal advice and do not replace a written project agreement when one is issued.</p>
       </div>
       <ul class="wd-terms">
@@ -620,8 +620,8 @@
     <!-- 10. Request form -->
     <section class="section-block" id="request">
       <div class="section-kicker">
-        <p class="eyebrow">Project inquiry</p>
         <h2>Request a Project Review</h2>
+        <p class="eyebrow">Project inquiry</p>
         <p class="wd-lede">Tell us what the business does, what is broken or missing online, and what customers should be able to do next. The Studio will respond if the project looks like a good fit. A submission is not a booking.</p>
       </div>
       <form class="wd-form" id="project-review-form" novalidate>
@@ -686,8 +686,8 @@
     <!-- 11. FAQ -->
     <section class="section-block paper" id="faq">
       <div class="section-kicker">
-        <p class="eyebrow">Frequently asked questions</p>
         <h2>Straight answers.</h2>
+        <p class="eyebrow">Frequently asked questions</p>
       </div>
       <div class="wd-faq">
         <details>
@@ -746,8 +746,8 @@
     <!-- 12. Final CTA -->
     <section class="section-block wd-final-cta" id="final-cta">
       <div>
-        <p class="eyebrow">Next step</p>
         <h2>Your Website Should Make the Next Step Obvious</h2>
+        <p class="eyebrow">Next step</p>
         <p>Tell us what your business does, why the phone is not ringing the way it should, and what a visitor should be able to do in under a minute.</p>
         <div class="hero-actions">
           <a class="button primary" href="#request">Request a Project Review</a>

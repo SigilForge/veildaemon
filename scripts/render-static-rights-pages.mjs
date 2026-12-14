@@ -14,7 +14,7 @@ const rightsDir = path.join(root, "rights");
 const outArg = process.argv.slice(2).find((arg) => arg.startsWith("--out="));
 const outDir = outArg ? path.resolve(outArg.slice("--out=".length)) : rightsDir;
 
-const styleVersion = "20260922-mobilenav1";
+const styleVersion = "20261213-sigil1";
 const qrAssetVersion = "20260728-qr-webp1";
 const publicOrigin = "https://veildaemon.app";
 const appOrigin = "https://app.veildaemon.app";
@@ -229,8 +229,8 @@ function licenseCompositionHtml(record) {
   return `
       <section class="section-block">
         <div class="section-heading">
-          <p class="eyebrow">License composition</p>
           <h2>Primary license and supplemental declarations.</h2>
+          <p class="eyebrow">License composition</p>
         </div>
         <div class="grid license-composition-public">
           <article class="panel">
@@ -303,8 +303,8 @@ async function recordBody(record, { licenseRoute = false } = {}) {
     <main id="main" class="rights-static-record">
       <section class="sub-hero text-only rights-full-hero">
         <div>
-          <p class="eyebrow">${titlePrefix}</p>
           <h1>${escapeHtml(record.title)}</h1>
+          <p class="eyebrow">${titlePrefix}</p>
           <p>${sentence(record.permissionsSummary)}</p>
           <dl class="record-meta-row">
             <div><dt>Record ID</dt><dd>${sentence(record.recordId)}</dd></div>
@@ -357,8 +357,8 @@ async function recordBody(record, { licenseRoute = false } = {}) {
 
       <section class="section-block rights-permissions-section">
         <div class="section-heading">
-          <p class="eyebrow">AI permissions</p>
           <h2>Machine-readable terms, translated for humans.</h2>
+          <p class="eyebrow">AI permissions</p>
         </div>
         <p>${sentence(record.permissionsSummary)}</p>
         <div class="permission-grid">${permissionRows(record)}</div>
@@ -382,8 +382,8 @@ async function recordBody(record, { licenseRoute = false } = {}) {
 
       ${licenseRoute ? `
       <section class="section-block rights-license-intake">
-        <p class="eyebrow">License inquiry</p>
         <h2>Request shape</h2>
+        <p class="eyebrow">License inquiry</p>
         <div class="gate-list">
           <article><h3>Use case</h3><p>Commercial, research, dataset, adaptation, localization, or AI-use licensing.</p></article>
           <article><h3>Review status</h3><p>Static public intake is not enabled yet. No private contact address is exposed from this record.</p></article>
