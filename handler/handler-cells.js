@@ -171,7 +171,7 @@
       list.innerHTML = operations.length
         ? operations.map((op) => `
             <div class="cells-history-item">
-              <strong>Operation ${op.sequence}</strong> -- ${escapeHtml(op.needlepoint || op.mission || "Untitled")}
+              <strong>Operation ${op.sequence}</strong> -- ${escapeHtml(op.needlepoint?.title || op.mission || "Untitled")}
               <span>Round ${op.round || 0} · Archived ${escapeHtml(formatStamp(op.archived_at))}</span>
             </div>
           `).join("")

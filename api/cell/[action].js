@@ -235,6 +235,24 @@ async function handleJoin(req, res) {
   const session = sessionRows && sessionRows[0];
   if (!session) return fail(res, 404, "No open Cell for that code.");
 
+  // Look at this account's seats before the cap: a seated Operator reconnecting needs no free
+  // slot, and a removed one stays out even under a new Operator name.
+  const ownRes = await restAsUser(
+    auth.token,
+    `/session_operator_state?session_id=eq.${session.id}&owner_user_id=eq.${auth.user.id}&select=*`,
+  );
+  if (!ownRes.ok) return fail(res, 502, "Could not read your seat.");
+  const ownSeats = (await restJson(ownRes)) || [];
+  if (ownSeats.some((row) => row.seat_status === "removed")) {
+    return fail(res, 403, "The Handler removed this account from the Cell.");
+  }
+
+  let profile = await findOperatorProfile(auth, displayName);
+  const existing = profile && ownSeats.find((row) => row.operator_profile_id === profile.id);
+  if (existing && existing.seat_status === "joined") {
+    return json(res, 200, { ok: true, session, seat: existing, profile });
+  }
+
   if (session.max_operators != null) {
     const countRes = await restAsService(
       `/session_operator_state?session_id=eq.${session.id}&seat_status=eq.joined&select=id`,
@@ -247,20 +265,8 @@ async function handleJoin(req, res) {
     }
   }
 
-  let profile = await findOperatorProfile(auth, displayName);
   if (!profile) profile = await createOperatorProfile(auth, displayName, designation);
   if (!profile) return fail(res, 500, "Could not resolve Operator identity.");
-
-  const existingRes = await restAsUser(
-    auth.token,
-    `/session_operator_state?session_id=eq.${session.id}&operator_profile_id=eq.${profile.id}&select=*`,
-  );
-  const existingRows = existingRes.ok ? await restJson(existingRes) : null;
-  const existing = existingRows && existingRows[0];
-
-  if (existing && existing.seat_status === "joined") {
-    return json(res, 200, { ok: true, session, seat: existing, profile });
-  }
 
   // Identity stub, not a real send: sourceId/name/operatorKey only, deliberately no
   // harmBoxes/stability/sentAt. This is what lets the Handler's seat-matching (matches by
@@ -272,19 +278,14 @@ async function handleJoin(req, res) {
   const identityKey = designation || displayName;
   const joinIdentityStub = { operatorSend: { sourceId: identityKey, name: displayName, operatorKey: identityKey } };
 
+  // Service role: the join code and cap are enforced here, and the database refuses a user
+  // token that tries to seat itself directly (see the seat guard migration).
   const seatRes = existing
-    ? await restAsUser(auth.token, `/session_operator_state?id=eq.${existing.id}`, {
+    ? await restAsService(`/session_operator_state?id=eq.${existing.id}`, {
         method: "PATCH",
-        body: {
-          left_at: null,
-          seat_status: "joined",
-          removed_by: null,
-          removed_reason: null,
-          live_state: joinIdentityStub,
-          last_mutated_by: auth.user.id,
-        },
+        body: { left_at: null, seat_status: "joined", last_mutated_by: auth.user.id },
       })
-    : await restAsUser(auth.token, "/session_operator_state", {
+    : await restAsService("/session_operator_state", {
         method: "POST",
         body: {
           session_id: session.id,
@@ -706,9 +707,14 @@ async function handleAdvanceRound(req, res) {
   const patch = { round: nextRound, status: nextStatus, state_version: operation.state_version + 1 };
   if (nextStatus === "resolving" && operation.status !== "resolving") patch.resolving_at = new Date().toISOString();
 
-  const writeRes = await restAsUser(auth.token, `/cell_operations?id=eq.${operation.id}`, { method: "PATCH", body: patch });
+  const writeRes = await restAsUser(
+    auth.token,
+    `/cell_operations?id=eq.${operation.id}&state_version=eq.${operation.state_version}`,
+    { method: "PATCH", body: patch },
+  );
   if (!writeRes.ok) return fail(res, writeRes.status, "Could not advance round.");
-  const updated = (await restJson(writeRes))[0];
+  const updated = ((await restJson(writeRes)) || [])[0];
+  if (!updated) return fail(res, 409, "The Operation changed while advancing. Try again.");
 
   await insertEvent(auth.token, {
     cellId, operationId: operation.id, eventType: "round_advanced",
@@ -768,7 +774,7 @@ async function writeCheckpoint(token, userId, session, operation, reason) {
       activeOperationId: session.active_operation_id, createdAt: session.created_at,
     },
     operation: operation ? {
-      id: operation.id, sequence: operation.sequence, needlepoint: operation.needlepoint,
+      id: operation.id, sequence: operation.sequence, needlepointId: operation.needlepoint_id,
       mission: operation.mission, status: operation.status, round: operation.round,
       sceneState: operation.scene_state, clueState: operation.clue_state, npcState: operation.npc_state,
       rewardState: operation.reward_state, startedAt: operation.started_at,
@@ -1154,7 +1160,8 @@ async function handleImportSnapshot(req, res) {
         body: {
           handler_user_id: auth.user.id,
           join_code: code,
-          status: snapshot.cell && snapshot.cell.status ? snapshot.cell.status : "open",
+          // A new Cell has no Needlepoints, so no Operation can come back with it.
+          status: snapshot.cell && snapshot.cell.status === "closed" ? "closed" : "open",
           handler_display_name: (snapshot.cell && snapshot.cell.handlerDisplayName) || "Handler",
         },
       });
@@ -1173,7 +1180,15 @@ async function handleImportSnapshot(req, res) {
   }
 
   let operationRow = null;
-  if (snapshot.operation) {
+  let operationSkipped = null;
+  // An Operation must point at a Needlepoint of the target Cell, which only an overwrite has.
+  const needlepointId = String((snapshot.operation && snapshot.operation.needlepointId) || "");
+  const found = targetCellId && needlepointId
+    ? await fetchNeedlepoint(auth.token, cellRow.id, encodeURIComponent(needlepointId))
+    : null;
+  if (snapshot.operation && (!found || found.error)) {
+    operationSkipped = "Operation not restored: its Needlepoint does not exist in this Cell.";
+  } else if (snapshot.operation) {
     const seqRes = await restAsUser(auth.token, `/cell_operations?cell_id=eq.${cellRow.id}&select=sequence&order=sequence.desc&limit=1`);
     const seqRows = seqRes.ok ? await restJson(seqRes) : null;
     const nextSequence = ((seqRows && seqRows[0] && seqRows[0].sequence) || 0) + 1;
@@ -1182,7 +1197,7 @@ async function handleImportSnapshot(req, res) {
       body: {
         cell_id: cellRow.id,
         sequence: nextSequence,
-        needlepoint: snapshot.operation.needlepoint || "",
+        needlepoint_id: needlepointId,
         mission: snapshot.operation.mission || "",
         status: snapshot.operation.status || "preparing",
         round: snapshot.operation.round || 0,
@@ -1193,19 +1208,22 @@ async function handleImportSnapshot(req, res) {
         created_by: auth.user.id,
       },
     });
-    if (opInsertRes.ok) {
-      operationRow = (await restJson(opInsertRes))[0];
-      await restAsUser(auth.token, `/handler_sessions?id=eq.${cellRow.id}`, {
+    if (!opInsertRes.ok) {
+      const opError = (await restJson(opInsertRes)) || {};
+      return fail(res, opInsertRes.status, opError.message || "Could not restore Operation.");
+    }
+    operationRow = (await restJson(opInsertRes))[0];
+    await restAsUser(auth.token, `/handler_sessions?id=eq.${cellRow.id}`, {
         method: "PATCH",
         body: { active_operation_id: operationRow.id },
-      });
-    }
+    });
   }
 
   return json(res, 200, {
     ok: true,
     cell: cellRow,
     operation: operationRow,
+    operationSkipped,
     roster: Array.isArray(snapshot.roster) ? snapshot.roster : [],
   });
 }
@@ -1352,7 +1370,7 @@ async function handleOperationsHistory(req, res) {
 
   const opsRes = await restAsUser(
     auth.token,
-    `/cell_operations?cell_id=eq.${cellId}&status=eq.archived&select=id,sequence,needlepoint,mission,round,started_at,archived_at,final_snapshot_id&order=sequence.desc`,
+    `/cell_operations?cell_id=eq.${cellId}&status=eq.archived&select=id,sequence,needlepoint_id,needlepoint:needlepoints(title),mission,round,started_at,archived_at,final_snapshot_id&order=sequence.desc`,
   );
   if (!opsRes.ok) return fail(res, opsRes.status, "Could not read Operation history.");
   const operations = (await restJson(opsRes)) || [];
