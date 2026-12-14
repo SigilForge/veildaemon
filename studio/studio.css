@@ -24,10 +24,12 @@
   --ink-elevated: var(--obsidian);
   --ink-soft: var(--charcoal);
   --ink-glass: rgba(10, 10, 12, 0.92);
-  --panel: var(--obsidian);
+  /* Surfaces are translucent so the page art reads through them; alpha kept
+     high enough that bone text stays well over AA contrast. */
+  --panel: rgba(18, 19, 22, 0.8);
   --paper: var(--bone);        /* bone as text/fill, never a page band */
   --paper-2: var(--charcoal);
-  --paper-3: #17181c;
+  --paper-3: rgba(23, 24, 28, 0.84);
   --text: var(--bone);
   --text-soft: #c9c9cf;
   --text-faint: var(--steel);
@@ -756,7 +758,7 @@ footer nav a:hover {
 .selected-work {
   background:
     radial-gradient(ellipse 70% 50% at 50% 0%, rgba(0, 212, 224, 0.08), transparent 62%),
-    linear-gradient(180deg, rgba(8, 10, 11, 0.96), rgba(14, 16, 17, 0.98));
+    linear-gradient(180deg, rgba(8, 10, 11, 0.74), rgba(14, 16, 17, 0.84));
   color: var(--text);
 }
 
