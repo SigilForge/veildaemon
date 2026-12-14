@@ -35,7 +35,7 @@
   min-height: 1.35rem;
   border: 1px solid rgba(137, 255, 218, .24);
   color: var(--cyan);
-  font-size: .62rem;
+  font-size: .625rem;
   font-weight: 800;
   letter-spacing: .04em;
 }
@@ -80,7 +80,7 @@
   max-width: 100%;
   padding: .12rem .36rem;
   border: 1px solid rgba(137, 255, 218, .2);
-  font-size: .58rem;
+  font-size: .625rem;
   font-weight: 800;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -125,7 +125,7 @@
 
 .clue-integrity-line strong {
   color: var(--cyan);
-  font-size: .58rem;
+  font-size: .625rem;
   letter-spacing: .08em;
   text-transform: uppercase;
 }
