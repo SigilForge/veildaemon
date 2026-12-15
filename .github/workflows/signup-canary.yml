@@ -1,0 +1,147 @@
+name: Signup canary
+
+# Once a day, sign up a throwaway VeilLink account, confirm Supabase handed the
+# confirmation email to SMTP (and, with AGENTMAIL_API_KEY, that it arrived),
+# then delete the account in the same run. A failure opens (or comments on)
+# an issue assigned to Knox; the next green scheduled run closes it.
+# Script: scripts/signup-canary.mjs. Notes: Docs/dev-notes/signup-canary.md.
+
+on:
+  schedule:
+    - cron: "17 14 * * *" # 14:17 UTC: 8:17 AM Central standard time, 9:17 AM daylight time
+  workflow_dispatch:
+    inputs:
+      force_fail:
+        description: "Alert drill: fail on purpose after signup (cleanup still runs)"
+        type: boolean
+        default: false
+  pull_request:
+    branches: [ main ]
+    paths:
+      - scripts/signup-canary.mjs
+      - .github/workflows/signup-canary.yml
+
+concurrency:
+  group: signup-canary
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  SUPABASE_URL: https://iaeykfeyctujqsqyenqt.supabase.co
+  SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+  SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+  AGENTMAIL_API_KEY: ${{ secrets.AGENTMAIL_API_KEY }}
+  ALERT_ASSIGNEE: Knoxmortis
+  ISSUE_TITLE: "Signup canary failing: new VeilLink signups may be broken"
+
+jobs:
+  canary:
+    # Fork PRs get no secrets; only run there for this repo's own branches.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run signup canary
+        id: canary
+        env:
+          CANARY_FORCE_FAIL: ${{ github.event_name == 'workflow_dispatch' && inputs.force_fail && '1' || '0' }}
+          CANARY_SUMMARY_FILE: canary-summary.json
+        run: node scripts/signup-canary.mjs
+
+      - name: Write job summary
+        if: always()
+        run: |
+          if [ -f canary-summary.json ]; then
+            node -e '
+              const s = require("./canary-summary.json");
+              const rows = s.steps.map(x => `| ${x.ok ? "✅" : "❌"} | ${x.name} | ${String(x.detail).replace(/\|/g, "/")} |`).join("\n");
+              console.log(`## Signup canary: ${s.ok ? "OK" : "FAILED"}\n\n| | Step | Detail |\n|---|---|---|\n${rows}\n\n${s.failure ? "**Failure:** " + s.failure : ""}`);
+            ' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Signup canary: no summary written (script crashed before finishing)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Alert on failure
+        if: failure() && github.event_name != 'pull_request'
+        uses: actions/github-script@v7
+        env:
+          CANARY_DRILL: ${{ github.event_name == 'workflow_dispatch' && inputs.force_fail && '1' || '0' }}
+        with:
+          script: |
+            const fs = require("fs");
+            let s = null;
+            try { s = JSON.parse(fs.readFileSync("canary-summary.json", "utf8")); } catch {}
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const drill = process.env.CANARY_DRILL === "1";
+            const steps = s ? s.steps.map(x => `- ${x.ok ? "✅" : "❌"} ${x.name}${x.detail ? ` — ${x.detail}` : ""}`).join("\n") : "- (no summary: the script crashed)";
+            const body = [
+              `@${process.env.ALERT_ASSIGNEE} the daily signup canary failed${drill ? " (this is an alert drill)" : ""}.`,
+              "",
+              `**Failure:** ${s?.failure || "unknown, see the run log"}`,
+              "",
+              steps,
+              "",
+              `Run: ${runUrl}`,
+              "",
+              "A failed signup usually means Supabase Auth can't send mail. Check Supabase auth logs for `gomail` errors and the Resend domain status for veildaemon.app.",
+            ].join("\n");
+            const title = process.env.ISSUE_TITLE;
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: "open", per_page: 100 });
+            const existing = open.find(i => i.title === title && !i.pull_request);
+            if (existing) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body });
+              core.notice(`Commented on #${existing.number}`);
+            } else {
+              const { data: issue } = await github.rest.issues.create({ ...context.repo, title, body, assignees: [process.env.ALERT_ASSIGNEE] });
+              core.notice(`Opened #${issue.number}`);
+            }
+
+      - name: Close alert on recovery
+        if: success() && github.event_name != 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: "open", per_page: 100 });
+            for (const issue of open.filter(i => i.title === process.env.ISSUE_TITLE && !i.pull_request)) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: `Signup canary is green again: ${runUrl}` });
+              await github.rest.issues.update({ ...context.repo, issue_number: issue.number, state: "closed" });
+            }
+
+  # On a PR that changes the canary, also prove the failure path: a forced
+  # failure must exit non-zero AND still delete the throwaway account.
+  drill:
+    if: github.event_name == 'pull_request'
+    needs: canary
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Forced failure must fail and clean up
+        env:
+          CANARY_FORCE_FAIL: "1"
+          CANARY_SUMMARY_FILE: drill-summary.json
+        run: |
+          set +e
+          node scripts/signup-canary.mjs
+          code=$?
+          set -e
+          node -e '
+            const s = require("./drill-summary.json");
+            const code = Number(process.argv[1]);
+            const cleaned = s.cleanup && s.cleanup.remaining.length === 0 && s.cleanup.deleted.length === 1;
+            const forced = s.steps.some(x => x.name === "forced failure" && !x.ok);
+            console.log({ code, cleaned, forced });
+            if (code !== 1 || !cleaned || !forced) process.exit(1);
+          ' "$code"
