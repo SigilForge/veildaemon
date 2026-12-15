@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09",
+  "updatedAt": "2026-12-14",
   "episodes": [
     {
       "id": "cathy-two-different-things",
@@ -57,6 +57,35 @@
       "visibility": "public",
       "status": "published",
       "sourceVersion": "fr-2026-11-24-unqualified"
+    },
+    {
+      "id": "wednesday-punctuation-will-not-solve-it",
+      "episodeNumber": 3,
+      "title": "Punctuation Will Not Solve It",
+      "characterId": "wednesday",
+      "characterName": "W3DN35D47 (Wednesday)",
+      "environment": "The Interface",
+      "description": "If you've rewritten the same message six times, stop changing the sentence.",
+      "runtime": "0:24",
+      "runtimeSeconds": 24,
+      "publishedAt": "2026-12-14",
+      "aspect": "9:16",
+      "thumbnail": "/people/assets/portraits/wednesday-contact.webp",
+      "thumbnailAlt": "Wednesday reaching toward a glowing cyan and violet interface ring, cropped dark hair, freckles, layered black techwear.",
+      "youtubeId": "KZpM4lUldJE",
+      "nativeUrls": {
+        "youtube": "https://www.youtube.com/shorts/KZpM4lUldJE"
+      },
+      "topics": [
+        "Advice",
+        "Strange Things"
+      ],
+      "relatedEpisodeIds": [
+        "wednesday-unqualified"
+      ],
+      "visibility": "public",
+      "status": "published",
+      "sourceVersion": "fr-2026-12-10-punctuation-will-not-solve-it"
     }
   ]
 }
